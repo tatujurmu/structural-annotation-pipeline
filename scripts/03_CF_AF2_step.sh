@@ -5,7 +5,7 @@
 #SBATCH --time=36:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
-#SBATCH --mem=36G
+#SBATCH --mem=217086
 #SBATCH --gres=gpu:gh200:1
 #SBATCH --output=../logs/03_CF_AF2_step_%A.out
 #SBATCH --error=../logs/03_CFAF2_step_%A.err

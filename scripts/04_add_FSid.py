@@ -1,15 +1,17 @@
-import pandas as pd
+import sys
 import os
+import pandas as pd
 
-# --- Paths ---
-input_path = "/scratch/project_2014323/protein_annotation_tool/data/analytics/04_FS/G_FS_AFDB_102209_all_hits_global.tsv"
-output_dir = "/users/jurmutat/scratch_sc/protein_annotation_tool/data/raw/from_FS/"
-os.makedirs(output_dir, exist_ok=True)
+if len(sys.argv) < 2:
+    sys.exit(f"Usage: {sys.argv[0]} RUN_ID")
 
-fasta_path = os.path.join(output_dir, "G_FS_AFDB_102209_all_hits_global.fasta")
-tsv_out_path = os.path.join(output_dir, "G_FS_AFDB_102209_all_hits_global_with_FSid.tsv")
+run_id = sys.argv[1]
 
-# set df
+output_dir = f"../results/{run_id}/04_foldseek"
+input_path = os.path.join(output_dir, "all_hits_global.tsv")
+fasta_path = os.path.join(output_dir, "all_hits_global_with_FSid.fasta")
+tsv_out_path = os.path.join(output_dir, "all_hits_global_with_FSid.tsv")
+
 df = pd.read_csv(input_path, sep="\t")
 
 # add running FS_id number

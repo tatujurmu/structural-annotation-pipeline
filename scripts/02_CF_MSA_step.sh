@@ -6,7 +6,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=20
 #SBATCH --array=0-0
-#SBATCH --mem=370000
+#SBATCH --mem=217086
 #SBATCH --gres=gpu:gh200:1
 #SBATCH --output=../logs/02_CF_MSA_%a_%A.out
 #SBATCH --error=../logs/02_CF_MSA_%a_%A.err
