@@ -9,10 +9,6 @@
 #SBATCH --output=../logs/05_eggnog_FS_%j.out
 #SBATCH --error=../logs/05_eggnog_FS_%j.err
 
-# ==== hardcode for debugging ====
-RUN_ID=gradu_data_1500_sample_20261201_140953
-# ==== =====
-
 mkdir -p "../results/${RUN_ID}/05_eggnog_FS"
 
 

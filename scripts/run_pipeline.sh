@@ -24,7 +24,7 @@ jf3=$(sbatch --dependency=afterok:$j3 --output="${LOG_DIR}/03_filter_CF_%j.out" 
 
 j4=$(sbatch --dependency=afterok:$jf3 --output="${LOG_DIR}/04_foldseek_search_%j.out" --error="${LOG_DIR}/04_foldseek_search_%j.err" 04_foldseek_search.sh | awk '{print $4}')
 
-jf4=$(sbatch --dependency=afterok:$j4 --output="${LOG_DIR}/04_add_FSid_%j.out" --error="${LOG_DIR}/04_add_FSid_%j.err" 04_add_FSid.sh | awk '{print $4}')
+jf4=$(sbatch --dependency=afterok:$j4 --output="${LOG_DIR}/04_filter_and_add_FSid_%j.out" --error="${LOG_DIR}/04_filter_and_add_FSid_%j.err" 04_filter_and_add_FSid.sh | awk '{print $4}')
 
 echo "Pipeline submitted — you can safely disconnect."
 echo "Main jobs:        $j1 $j2 $j3 $j4"
