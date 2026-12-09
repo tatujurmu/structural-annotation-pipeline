@@ -26,8 +26,10 @@ j4=$(sbatch --dependency=afterok:$jf3 --output="${LOG_DIR}/04_foldseek_search_%j
 
 jf4=$(sbatch --dependency=afterok:$j4 --output="${LOG_DIR}/04_filter_and_add_FSid_%j.out" --error="${LOG_DIR}/04_filter_and_add_FSid_%j.err" 04_filter_and_add_FSid.sh | awk '{print $4}')
 
+j5=$(sbatch --dependency=afterok:$jf4 --output="${LOG_DIR}/05_eggnog_FS_%j.out" --error="${LOG_DIR}/05_eggnog_FS_%j.err" 05_run_eggnog_for_FS_outputs.sh | awk '{print $4}')
+
 echo "Pipeline submitted — you can safely disconnect."
-echo "Main jobs:        $j1 $j2 $j3 $j4"
+echo "Main jobs:        $j1 $j2 $j3 $j4 $j5"
 echo "Pre/Filter jobs:  $j_preprocessing $j0 $jf1 $jf3 $jf4"
 
 

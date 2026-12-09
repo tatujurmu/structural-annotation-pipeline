@@ -2,7 +2,7 @@
 #SBATCH --job-name=03_CF_AF2_step
 #SBATCH --account=project_2014323
 #SBATCH --partition=gpumedium
-#SBATCH --time=36:00:00
+#SBATCH --time=24:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
 #SBATCH --mem=217086
@@ -30,8 +30,10 @@ mkdir -p $TMPDIR/af2_params
 cp -a /scratch/project_2014323/dbs/af2_params/. $TMPDIR/af2_params/
 
 INPUT_FOLDER="$TMPDIR/msas/msa/1"
-OUTPUT_FOLDER="../results/${RUN_ID}/03_colabfold_structure/"
+OUTPUT_FOLDER="../results/${RUN_ID}/03_colabfold_structure/all_structures"
 DATA_DIR="$TMPDIR/af2_params"
+
+mkdir -p "$OUTPUT_FOLDER"
 
 
 CB_START=$(date +%s)
