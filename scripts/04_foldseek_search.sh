@@ -2,12 +2,13 @@
 #SBATCH --job-name=04_foldseek_search
 #SBATCH --account=project_2014323
 #SBATCH --partition=gpumedium
-#SBATCH --time=6:00:00
+#SBATCH --time=02:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=72
 #SBATCH --gres=gpu:gh200:1
-#SBATCH --output=../logs/04_foldseek_search_%j.out
-#SBATCH --error=../logs/04_foldseek_search_%j.err
+#SBATCH --mem=100000
+#SBATCH --output=../logs/TEST_04_foldseek_search_%j.out
+#SBATCH --error=../logs/TEST_04_foldseek_search_%j.err
 #SBATCH --mail-type=END
 
 echo " ===== Code starts ===== "
@@ -15,12 +16,30 @@ cat $0 | tee /dev/stderr
 echo
 echo " ===== Code ends ===== "
 
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
 
 module load bio-apps/v202603
 module load foldseek/10-941cd33
 
+#FOLDSEEK_DB path hardcoded, since launching GPU-job from CPU-node causes PATH problems
+echo "======== debugging db ========="
+echo "first FOLDSEEK_DB is: ${FOLDSEEK_DB}"
+
+FOLDSEEK_DB="/dataset/project_2020345/foldseek/foldseek_databases_05102026"
+
+echo "after updating"
+echo "now FOLDSEEK_DB is: ${FOLDSEEK_DB}"
+
+echo "===================================="
+
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+
+FOLDSEEK_BIN="/appl/soft/manual/bio/aarch64/spackenvs/bapps_v202603/install_dir/neoverse_v2/gcc-14.3.0/foldseek-10-941cd33-jkifiy/bin/foldseek"
+#FOLDSEEK_BIN="foldseek"
+
 ### ===== PATHS ========
+
+RUN_ID="gradu_data_1500_sample_20261201_140953"
 INPUT_PDB_FOLDER="../results/${RUN_ID}/03_colabfold_structure/rank001_filtered"
 OUTPUT_DIR="../results/${RUN_ID}/04_foldseek"
 QUERY_DB="$TMPDIR/query_db/qdb"
@@ -37,7 +56,7 @@ TARGET_DB_LIST=(
   )
 
 # CREATE QUERY DB (once)
-foldseek createdb "${INPUT_PDB_FOLDER}"/*.pdb "${QUERY_DB}"
+"${FOLDSEEK_BIN}" createdb "${INPUT_PDB_FOLDER}"/*.pdb "${QUERY_DB}"
 
 # ============ LOOP THROUGH DBs ==============
 for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
@@ -52,7 +71,7 @@ for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
     mkdir -p "${TMP_DIR_DB}"
 
     # SEARCH (exhaustive, skips prefilter -- no GPU benefit here)
-    foldseek search \
+    "${FOLDSEEK_BIN}" search \
         "${QUERY_DB}" \
         "${TARGET_DB_PATH}" \
         "${ALN_OUT}" \
@@ -67,7 +86,7 @@ for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
     echo " -- search completed (${TARGET_DB}) --"
 
     # CONVERTALIS -> TSV (scores, with header)
-    foldseek convertalis \
+    "${FOLDSEEK_BIN}" convertalis \
         "${QUERY_DB}" \
         "${TARGET_DB_PATH}" \
         "${ALN_OUT}" \
@@ -78,7 +97,7 @@ for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
     echo " -- convertalis (scores) done (${TARGET_DB}) --"
 
     # CONVERTALIS -> TSV (sequences, no header)
-    foldseek convertalis \
+    "${FOLDSEEK_BIN}" convertalis \
         "${QUERY_DB}" \
         "${TARGET_DB_PATH}" \
         "${ALN_OUT}" \
@@ -99,7 +118,7 @@ echo " "
 # ================================
 echo "Starting post-processing at: $(date)"
 
-module load python-data/3.12-31.03
+module load python-data/3.12-20.04
 python3 << EOF
 import pandas as pd
 import os
