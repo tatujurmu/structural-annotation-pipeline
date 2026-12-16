@@ -39,10 +39,6 @@ FOLDSEEK_BIN="/appl/soft/manual/bio/aarch64/spackenvs/bapps_v202603/install_dir/
 
 ### ===== PATHS ========
 
-# ==== hardcode for debugging ====
-RUN_ID=gradu_data_1500_sample_20261201_140953
-# ==== =====
-
 INPUT_PDB_FOLDER="../results/${RUN_ID}/03_colabfold_structure/rank001_filtered"
 OUTPUT_DIR="../results/${RUN_ID}/04_foldseek"
 QUERY_DB="$TMPDIR/query_db/qdb"
