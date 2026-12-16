@@ -8,9 +8,7 @@ mkdir -p "${LOG_DIR}"
 echo "pipeline started — RUN_ID: ${RUN_ID}"
 echo "logs → ${LOG_DIR}"
 
-j_preprocessing=$(sbatch --output="${LOG_DIR}/00_preprocessing_%j.out" --error="${LOG_DIR}/00_preprocessing_%j.err" 00_preprocess_fasta.sh | awk '{print $4}')
-
-j0=$(sbatch --dependency=afterok:$j_preprocessing --output="${LOG_DIR}/00_numbering_%j.out" --error="${LOG_DIR}/00_numbering_%j.err" 00_numbering_seqs.sh | awk '{print $4}')
+j0=$(sbatch --output="${LOG_DIR}/00_preprocess_and_number_%j.out" --error="${LOG_DIR}/00_preprocess_and_number_%j.err" 00_preprocess_and_number.sh | awk '{print $4}')
 
 j1=$(sbatch --dependency=afterok:$j0 --output="${LOG_DIR}/01_eggnog_%j.out" --error="${LOG_DIR}/01_eggnog_%j.err" 01_eggnog_mapper.sh | awk '{print $4}')
 
@@ -26,8 +24,10 @@ j4=$(sbatch --dependency=afterok:$jf3 --output="${LOG_DIR}/04_foldseek_search_%j
 
 jf4=$(sbatch --dependency=afterok:$j4 --output="${LOG_DIR}/04_filter_and_add_FSid_%j.out" --error="${LOG_DIR}/04_filter_and_add_FSid_%j.err" 04_filter_and_add_FSid.sh | awk '{print $4}')
 
+j5=$(sbatch --dependency=afterok:$jf4 --output="${LOG_DIR}/05_eggnog_FS_%j.out" --error="${LOG_DIR}/05_eggnog_FS_%j.err" 05_run_eggnog_for_FS_outputs.sh | awk '{print $4}')
+
 echo "Pipeline submitted — you can safely disconnect."
-echo "Main jobs:        $j1 $j2 $j3 $j4"
-echo "Pre/Filter jobs:  $j_preprocessing $j0 $jf1 $jf3 $jf4"
+echo "Main jobs:        $j0 $j1 $j2 $j3 $j4 $j5"
+echo "Pre/Filter jobs:  $jf1 $jf3 $jf4"
 
 

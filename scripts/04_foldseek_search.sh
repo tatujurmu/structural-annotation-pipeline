@@ -4,9 +4,9 @@
 #SBATCH --partition=gpumedium
 #SBATCH --time=02:00:00
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=72
+#SBATCH --cpus-per-task=60
 #SBATCH --gres=gpu:gh200:1
-#SBATCH --mem=100000
+#SBATCH --mem=217086
 #SBATCH --output=../logs/TEST_04_foldseek_search_%j.out
 #SBATCH --error=../logs/TEST_04_foldseek_search_%j.err
 #SBATCH --mail-type=END
@@ -39,7 +39,6 @@ FOLDSEEK_BIN="/appl/soft/manual/bio/aarch64/spackenvs/bapps_v202603/install_dir/
 
 ### ===== PATHS ========
 
-RUN_ID="gradu_data_1500_sample_20261201_140953"
 INPUT_PDB_FOLDER="../results/${RUN_ID}/03_colabfold_structure/rank001_filtered"
 OUTPUT_DIR="../results/${RUN_ID}/04_foldseek"
 QUERY_DB="$TMPDIR/query_db/qdb"
@@ -64,13 +63,14 @@ for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
     echo " Processing target DB: ${TARGET_DB}"
     echo "============================================"
 
-    TARGET_DB_PATH="${FOLDSEEK_DB}/${TARGET_DB}"
+    #add "_pad" for database for GPU search DBs
+    TARGET_DB_PATH="${FOLDSEEK_DB}/${TARGET_DB}_pad"
     ALN_OUT="$TMPDIR/aln_${TARGET_DB}"
     TMP_DIR_DB="${TMP_ROOT}/${TARGET_DB}"
 
     mkdir -p "${TMP_DIR_DB}"
 
-    # SEARCH (exhaustive, skips prefilter -- no GPU benefit here)
+    # SEARCH (GPU-accelerated ungapped prefilter, then TM-align on survivors)
     "${FOLDSEEK_BIN}" search \
         "${QUERY_DB}" \
         "${TARGET_DB_PATH}" \
@@ -78,7 +78,8 @@ for TARGET_DB in "${TARGET_DB_LIST[@]}"; do
         "${TMP_DIR_DB}" \
         --threads "${SLURM_CPUS_PER_TASK}" \
         --alignment-type 1 \
-        --exhaustive-search 1 \
+        --gpu 1 \
+        --max-seqs 5000 \
         --max-accept 300 \
         -e 10 \
         -a

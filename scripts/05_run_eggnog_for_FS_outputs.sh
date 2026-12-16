@@ -11,7 +11,6 @@
 
 mkdir -p "../results/${RUN_ID}/05_eggnog_FS"
 
-
 # ===== Configuration =====
 INPUT_FILE="../results/${RUN_ID}/04_foldseek/all_hits_global_with_FSid.fasta"
 OUTPUT_PREFIX="../results/${RUN_ID}/05_eggnog_FS/${RUN_ID}_eggnog_FS_out"
